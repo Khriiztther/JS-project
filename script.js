@@ -13,7 +13,7 @@ const choiceButtons = document.querySelectorAll(".choice");
 const resetButton = document.getElementById("reset");
 const targetLabelEL = document.getElementById("target-label");
 const modeButtons = document.querySelectorAll(".mode-button");
-
+const options = ["Rock", "Paper", "Scissors"];
 
 
 function saveScores() {
@@ -93,10 +93,7 @@ function getButtonByChoice(choice) {
 }
 
 function getComputerChoice() {
-    const options = ["Rock", "Paper", "Scissors"];
-    const randomNumber = Math.random();
-    const randomIndex = Math.floor(randomNumber * 3);
-    return options[randomIndex];
+    return options[Math.floor(Math.random() * 3)];
 }
 
 function getWinner(playerChoice, computerChoice) {
