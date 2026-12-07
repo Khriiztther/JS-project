@@ -60,8 +60,13 @@ function loadScores() {
         resultEl.textContent = "First to " + targetScore +
             " wins! - Make your choice!";
     }
-
     saveScores();
+    setButtonsDisabled(false);
+}
+
+function setButtonsDisabled(disabled) {
+    choiceButtons.forEach(b => b.disabled = disabled);
+    modeButtons.forEach(b => b.disabled = disabled);
 }
 
 function setMode(newTarget) {
@@ -143,8 +148,9 @@ function finishRound(playerChoice, computerChoice) {
             computerButton.classList.remove("win", "lose");
         }, 200);
     }
-
+    setButtonsDisabled(false);
     saveScores();
+
 
     if (playerScore >= targetScore) {
         gameOver = true;
@@ -157,7 +163,7 @@ function finishRound(playerChoice, computerChoice) {
     }
     saveScores();
     isRevealing = false;
-
+    setButtonsDisabled(false);
 }
 
 
@@ -166,6 +172,7 @@ function playRound(playerChoice) {
     if (isRevealing) return;
 
     isRevealing = true;
+    setButtonsDisabled(true);
 
     resultEl.classList.add("reveal-pulse");
 
@@ -198,6 +205,7 @@ modeButtons.forEach(button => {
 resetButton.addEventListener("click", () => {
     clearTimeout(revealTimerId);
     isRevealing = false;
+    setButtonsDisabled(false);
     playerScore = 0;
     computerScore = 0;
     gameOver = false;
