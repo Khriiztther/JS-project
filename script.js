@@ -89,7 +89,7 @@ function setMode(newTarget) {
 }
 
 function getButtonByChoice(choice) {
-    return document.querySelector(`button[data-choice="${choice}"`);
+    return document.querySelector(`button[data-choice="${choice}"]`);
 }
 
 function getComputerChoice() {
