@@ -209,6 +209,7 @@ resetButton.addEventListener("click", () => {
     playerScore = 0;
     computerScore = 0;
     gameOver = false;
+    resultEl.classList.remove('reveal-pulse');
 
     playerScoreEl.textContent = "0";
     computerScoreEl.textContent = "0";
