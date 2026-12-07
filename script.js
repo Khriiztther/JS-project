@@ -157,9 +157,8 @@ function finishRound(playerChoice, computerChoice) {
         gameOver = true;
         resultEl.textContent = "Computer won the match " + targetScore +
             " to " + playerScore + "!";
-        saveScores();
     }
-
+    saveScores();
     isRevealing = false;
 
 }
