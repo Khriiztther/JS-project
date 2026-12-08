@@ -1,7 +1,3 @@
-let playerScore = 0;
-let computerScore = 0;
-let gameOver = false;
-let targetScore = 5;
 let isRevealing = false;
 let revealTimerId = false;
 let clearHighlightTimer = null;
@@ -13,7 +9,7 @@ const choiceButtons = document.querySelectorAll(".choice");
 const resetButton = document.getElementById("reset");
 const targetLabelEL = document.getElementById("target-label");
 const modeButtons = document.querySelectorAll(".mode-button");
-const options = ["Rock", "Paper", "Scissors"];
+
 
 
 function saveScores() {
@@ -97,29 +93,14 @@ function getButtonByChoice(choice) {
     return document.querySelector(`button[data-choice="${choice}"]`);
 }
 
-function getComputerChoice() {
-    return options[Math.floor(Math.random() * 3)];
-}
 
-function getWinner(playerChoice, computerChoice) {
-    if (playerChoice === computerChoice) {
-        return "tie";
-    }
-    if ((playerChoice === "Rock" && computerChoice === "Scissors") ||
-        (playerChoice === "Paper" && computerChoice === "Rock") ||
-        (playerChoice === "Scissors" && computerChoice === "Paper")
-    ) {
-        return "player";
-    }
-    return "computer";
-}
 
-function finishRound(playerChoice, computerChoice) {
+function finishRound(playerChoice, computerChoice, winner) {
     const winner = getWinner(playerChoice, computerChoice);
     resultEl.classList.remove("reveal-pulse");
 
-    if (winner === "player") playerScore++;
-    else if (winner === "computer") computerScore++;
+    if (winner === "win") playerScore++;
+    else if (winner === "lose") computerScore++;
 
     playerScoreEl.textContent = playerScore;
     computerScoreEl.textContent = computerScore;
@@ -167,7 +148,7 @@ function finishRound(playerChoice, computerChoice) {
 }
 
 
-function playRound(playerChoice) {
+async function playRound(playerChoice) {
     if (gameOver) return;
     if (isRevealing) return;
 
@@ -175,15 +156,27 @@ function playRound(playerChoice) {
     setButtonsDisabled(true);
 
     resultEl.classList.add("reveal-pulse");
-
-    const computerChoice = getComputerChoice();
-
     resultEl.textContent = "You: " + playerChoice + " vs Computer: " +
         computerChoice + "!";
 
-    revealTimerId = setTimeout(() => {
-        finishRound(playerChoice, computerChoice);
-    }, 1000);
+    try {
+        const response = await fetch('api/play', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ choice: playerChoice });
+        });
+
+        if (!response.ok) throw new Error(`Server Error; ${response.status}`);
+        const data = await response.json();
+
+        revealTimerId = setTimeout(() => {
+            finishRound(playerChoice, computerChoice);
+        }, 1000);
+    } catch (err) {
+        console.error(err);
+        resultEl.textContent = "Something went wrong. Try again.";
+        isRevealing = false;
+    }
 }
 
 choiceButtons.forEach(button => {
