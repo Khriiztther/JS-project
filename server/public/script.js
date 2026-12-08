@@ -36,8 +36,7 @@ function renderState(state) {
     if (state.gameOver) {
         resultEl.textContent = state.playerScore >= state.targetScore
             ? `You won the match ${state.playerScore} to ${state.computerScore}`
-            : `Computer won the match ${state.computerScore}
-        to ${state.playerScore}`;
+            : `Computer won the match ${state.computerScore} to ${state.playerScore}`;
         setButtonsDisabled(true);
     } else {
         setButtonsDisabled(false);
@@ -59,13 +58,10 @@ async function loadState() {
 function finishRound(playerChoice, computerChoice, winner) {
     resultEl.classList.remove("reveal-pulse");
 
-    if (winner === "win") playerScore++;
-    else if (winner === "lose") computerScore++;
-
-    playerScoreEl.textContent = playerScore;
     computerScoreEl.textContent = computerScore;
 
-    const choicesText = `You: ${data.player} vs Computer: ${data.computer}`;
+    const choicesText = `You: ${playerChoice} vs Computer: 
+    ${computerChoice}`;
     const outcomeText = winner === 'tie' ? "It's a Tie!"
         : winner === 'win' ? "You Win!"
             : "Computer Wins!";
@@ -90,37 +86,25 @@ function finishRound(playerChoice, computerChoice, winner) {
         }, 200);
     }
     setButtonsDisabled(false);
-    saveScores();
 
 
-    if (playerScore >= targetScore) {
-        gameOver = true;
-        resultEl.textContent = "You won the match " + targetScore +
-            " to " + computerScore + "!";
-    } else if (computerScore >= targetScore) {
-        gameOver = true;
-        resultEl.textContent = "Computer won the match " + targetScore +
-            " to " + playerScore + "!";
-    }
-    saveScores();
     isRevealing = false;
     setButtonsDisabled(false);
 }
 
 
 async function playRound(playerChoice) {
-    if (gameOver) return;
     if (isRevealing) return;
 
     isRevealing = true;
     setButtonsDisabled(true);
 
     resultEl.classList.add("reveal-pulse");
-    resultEl.textContent = `You:  + ${choices} +  
+    resultEl.textContent = `You:  + ${playerChoice} +  
     vs Computer: +  ${computerChoice} + !`;
 
     try {
-        const response = await fetch('api/play', {
+        const response = await fetch('/api/play', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ choice: playerChoice }),
@@ -136,7 +120,8 @@ async function playRound(playerChoice) {
         const data = await response.json();
 
         revealTimerId = setTimeout(() => {
-            finishRound(playerChoice, computerChoice);
+            renderState(data.state);
+            finishRound(data.player, data.computer, data.result);
         }, 1000);
     } catch (err) {
         console.error(err);
@@ -180,4 +165,4 @@ resetButton.addEventListener("click", async () => {
     }
 });
 
-loadScores();
+loadState();

@@ -21,6 +21,7 @@ const DEFAULT_GAME = () => ({
 });
 
 
+
 const options = ["Rock", "Paper", "Scissors"];
 
 function getComputerChoice() {
@@ -42,7 +43,7 @@ function getWinner(playerChoice, computerChoice) {
 
 app.get('/api/state', (req, res) => {
     req.session.game ??= DEFAULT_GAME();
-    req.json(req.session.game);
+    res.json(req.session.game);
 });
 
 app.post('/api/play', (req, res) => {
@@ -78,14 +79,14 @@ app.post('/api/reset', (req, res) => {
         ...DEFAULT_GAME(),
         targetScore: req.session.game.targetScore
     };
-    res.json(game);
+    res.json(req.session.game);
 });
 
 app.post('/api/mode', (req, res) => {
     req.session.game ??= DEFAULT_GAME();
     const { targetScore } = req.body || {};
     if (![3, 5].includes(targetScore)) {
-        return req.status(400).json({
+        return res.status(400).json({
             error: 'Invalid target'
         });
     }
@@ -102,7 +103,7 @@ app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.use((err, req, res, next) => {
     console.error(err);
-    req.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message });
 });
 
 app.listen(PORT, () => {
