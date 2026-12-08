@@ -58,7 +58,6 @@ async function loadState() {
 function finishRound(playerChoice, computerChoice, winner) {
     resultEl.classList.remove("reveal-pulse");
 
-    computerScoreEl.textContent = computerScore;
 
     const choicesText = `You: ${playerChoice} vs Computer: 
     ${computerChoice}`;
@@ -85,8 +84,6 @@ function finishRound(playerChoice, computerChoice, winner) {
             computerButton.classList.remove("win", "lose");
         }, 200);
     }
-    setButtonsDisabled(false);
-
 
     isRevealing = false;
     setButtonsDisabled(false);
@@ -100,8 +97,8 @@ async function playRound(playerChoice) {
     setButtonsDisabled(true);
 
     resultEl.classList.add("reveal-pulse");
-    resultEl.textContent = `You:  + ${playerChoice} +  
-    vs Computer: +  ${computerChoice} + !`;
+    resultEl.textContent = `You: ${playerChoice}
+    vs Computer: ...`;
 
     try {
         const response = await fetch('/api/play', {
@@ -110,7 +107,7 @@ async function playRound(playerChoice) {
             body: JSON.stringify({ choice: playerChoice }),
         });
 
-        if (req.status === 409) {
+        if (response.status === 409) {
             await loadState();
             isRevealing = false;
             return;
