@@ -37,6 +37,8 @@ body {
 .modes {
     display: flex;
     justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
 }
 
 #player-score,
@@ -87,7 +89,7 @@ h1 {
 
 #result {
     min-height: 2.5rem;
-    font-size: 1.1rem;
+    font-size: 1.5rem;
     text-align: center;
     color: #cfd6e4;
     transition: color 0.2s, transform 0.2s;
