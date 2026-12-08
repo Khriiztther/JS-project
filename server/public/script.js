@@ -22,6 +22,38 @@ function getButtonByChoice(choice) {
     return document.querySelector(`button[data-choice="${choice}"]`);
 }
 
+function renderState(state) {
+    playerScoreEl.textContent = state.playerScore;
+    computerScoreEl.textContent = state.computerScore;
+    targetLabelEL.textContent = state.targetScore;
+
+    modeButtons.forEach(button => {
+        const target = Number(button.dataset.target);
+        button.classList.toggle("active",
+            target === state.targetScore);
+    });
+
+    if (state.gameOver) {
+        resultEl.textContent = state.playerScore >= state.targetScore
+            ? `You won the match ${state.playerScore} to ${state.computerScore}`
+            : `Computer won the match ${state.computerScore}
+        to ${state.playerScore}`;
+        setButtonsDisabled(true);
+    } else {
+        setButtonsDisabled(false);
+    }
+}
+
+async function loadState() {
+    try {
+        const res = await fetch('/api/state');
+        if (!res.ok) throw new Error(`state ${res.status}`);
+        renderState(await res.json());
+    } catch (err) {
+        console.error(err);
+        resultEl.textContent = "Could not load game state.";
+    }
+}
 
 
 function finishRound(playerChoice, computerChoice, winner) {
