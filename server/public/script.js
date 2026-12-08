@@ -1,5 +1,5 @@
 let isRevealing = false;
-let revealTimerId = false;
+let revealTimerId = null;
 let clearHighlightTimer = null;
 
 const playerScoreEl = document.getElementById("player-score");
@@ -12,82 +12,11 @@ const modeButtons = document.querySelectorAll(".mode-button");
 
 
 
-function saveScores() {
-    localStorage.setItem("rpsPlayerScore", playerScore);
-    localStorage.setItem("rpsComputerScore", computerScore);
-    localStorage.setItem("rpsGameOver", gameOver);
-    localStorage.setItem("rpsTargetScore", targetScore);
-}
-
-function loadScores() {
-    const savedPlayer = localStorage.getItem("rpsPlayerScore");
-    const savedComputer = localStorage.getItem("rpsComputerScore");
-    const savedGameOver = localStorage.getItem("rpsGameOver");
-    const savedTargetScore = localStorage.getItem("rpsTargetScore");
-
-    if (savedPlayer !== null) playerScore = Number(savedPlayer);
-    if (savedComputer !== null) computerScore = Number(savedComputer);
-    if (savedGameOver === "true") gameOver = true;
-    if (savedTargetScore !== null) targetScore = Number(savedTargetScore);
-
-    playerScoreEl.textContent = playerScore;
-    computerScoreEl.textContent = computerScore;
-    targetLabelEL.textContent = targetScore;
-
-
-    modeButtons.forEach(button => {
-        const buttonTarget = Number(button.dataset.target);
-        if (buttonTarget === targetScore) {
-            button.classList.add("active");
-        } else {
-            button.classList.remove("active");
-        }
-    });
-
-    if (gameOver) {
-        if (playerScore >= targetScore) {
-            resultEl.textContent = "You won the match " + targetScore + " to " +
-                computerScore + "!";
-        } else {
-            resultEl.textContent = "Computer won the match " + targetScore +
-                " to " + playerScore + "!";
-        }
-    } else {
-        resultEl.textContent = "First to " + targetScore +
-            " wins! - Make your choice!";
-    }
-    saveScores();
-    setButtonsDisabled(false);
-}
-
 function setButtonsDisabled(disabled) {
     choiceButtons.forEach(b => b.disabled = disabled);
     modeButtons.forEach(b => b.disabled = disabled);
 }
 
-function setMode(newTarget) {
-    targetScore = newTarget;
-
-    playerScore = 0;
-    computerScore = 0;
-    gameOver = false;
-
-    playerScoreEl.textContent = "0";
-    computerScoreEl.textContent = "0";
-    targetLabelEL.textContent = targetScore;
-    resultEl.textContent = "First to " + targetScore + "! - Make your choice!";
-
-    modeButtons.forEach(button => {
-        const buttonTarget = Number(button.dataset.target);
-        if (buttonTarget === targetScore) {
-            button.classList.add("active");
-        } else {
-            button.classList.remove("active");
-        }
-    });
-
-    saveScores();
-}
 
 function getButtonByChoice(choice) {
     return document.querySelector(`button[data-choice="${choice}"]`);
@@ -96,7 +25,6 @@ function getButtonByChoice(choice) {
 
 
 function finishRound(playerChoice, computerChoice, winner) {
-    const winner = getWinner(playerChoice, computerChoice);
     resultEl.classList.remove("reveal-pulse");
 
     if (winner === "win") playerScore++;
@@ -105,18 +33,18 @@ function finishRound(playerChoice, computerChoice, winner) {
     playerScoreEl.textContent = playerScore;
     computerScoreEl.textContent = computerScore;
 
-    const choicesText = `You: ${playerChoice} vs Computer: ${computerChoice}`;
-    let outcomeText;
-    if (winner === "tie") outcomeText = "It's a Tie!";
-    else if (winner === "player") outcomeText = "You win!";
-    else outcomeText = "Computer wins!";
+    const choicesText = `You: ${data.player} vs Computer: ${data.computer}`;
+    const outcomeText = winner === 'tie' ? "It's a Tie!"
+        : winner === 'win' ? "You Win!"
+            : "Computer Wins!";
+
 
     resultEl.textContent = choicesText + " - " + outcomeText;
 
     if (winner !== "tie") {
         const playerButton = getButtonByChoice(playerChoice);
         const computerButton = getButtonByChoice(computerChoice);
-        if (winner === "player") {
+        if (winner === "win") {
             playerButton.classList.add("win");
             computerButton.classList.add("lose");
         } else {
@@ -156,8 +84,8 @@ async function playRound(playerChoice) {
     setButtonsDisabled(true);
 
     resultEl.classList.add("reveal-pulse");
-    resultEl.textContent = "You: " + playerChoice + " vs Computer: " +
-        computerChoice + "!";
+    resultEl.textContent = `You:  + ${choices} +  
+    vs Computer: +  ${computerChoice} + !`;
 
     try {
         const response = await fetch('api/play', {
@@ -165,6 +93,12 @@ async function playRound(playerChoice) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ choice: playerChoice }),
         });
+
+        if (req.status === 409) {
+            await loadState();
+            isRevealing = false;
+            return;
+        }
 
         if (!response.ok) throw new Error(`Server Error; ${response.status}`);
         const data = await response.json();
@@ -176,6 +110,7 @@ async function playRound(playerChoice) {
         console.error(err);
         resultEl.textContent = "Something went wrong. Try again.";
         isRevealing = false;
+        setButtonsDisabled(false);
     }
 }
 
@@ -187,27 +122,30 @@ choiceButtons.forEach(button => {
 
 
 modeButtons.forEach(button => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
         const newTarget = Number(button.dataset.target);
-        setMode(newTarget);
-        saveScores();
+        const res = await fetch('/api/mode', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ targetScore: newTarget }),
+        });
+        if (res.ok) renderState(await res.json());
     });
 });
 
 
-resetButton.addEventListener("click", () => {
+resetButton.addEventListener("click", async () => {
     clearTimeout(revealTimerId);
     isRevealing = false;
     setButtonsDisabled(false);
-    playerScore = 0;
-    computerScore = 0;
-    gameOver = false;
     resultEl.classList.remove('reveal-pulse');
-
-    playerScoreEl.textContent = "0";
-    computerScoreEl.textContent = "0";
-    resultEl.textContent = "Make your choice!";
-    saveScores();
+    const res = await fetch('/api/reset', {
+        method: 'POST'
+    });
+    if (res.ok) {
+        renderState(await res.json());
+        resultEl.textContent = "Make your choice!";
+    }
 });
 
 loadScores();
