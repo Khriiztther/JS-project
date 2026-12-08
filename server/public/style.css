@@ -13,12 +13,25 @@ body {
     justify-content: center;
     gap: 1.5rem;
 
-
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     color: #e8eaed;
     background-color: #0f1115;
     background-image: radial-gradient(circle at 50% 0%, #1b2433 0%,
             #0f1115 60%);
+}
+
+.game-card {
+    padding: 2.5rem 3rem;
+    border-radius: 1.5rem;
+    background: #141922;
+    border: 1px solid #232b3a;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 50rem;
+    width: 100%;
 }
 
 #player-score,
@@ -53,7 +66,7 @@ h1 {
 }
 
 .choice:hover:not(:disabled) {
-    transform: translate(-3px);
+    transform: translateY(-3px);
     border-color: #4ade80;
     box-shadow: 0 6px 20px rgba(74, 222, 128, 0.25);
 }

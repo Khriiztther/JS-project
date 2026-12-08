@@ -8,29 +8,35 @@
 </head>
 
 <body>
-    <h1>Rock, Paper, Scissors</h1>
+    <main class="game-card">
+        <header class="game-header">
+            <h1>Rock, Paper, Scissors</h1>
 
-    <div class="class-selector">
-        <span>Playing to: <strong id="target-label">5</strong></span>
-        <button class="mode-button active" data-target="5">First to 5</button>
-        <button class="mode-button" data-target="3">First to 3</button>
-    </div>
+            <div class="modes">
+                <span>Playing to: <strong id="target-label">5</strong></span>
+                <button class="mode-button active" data-target="5">First to 5</button>
+                <button class="mode-button" data-target="3">First to 3</button>
+            </div>
+        </header>
+
+        <div class="Scoreboard">
+            <p>Player: <span id="player-score">0</span></p>
+            <p>Computer: <span id="computer-score">0</span></p>
+        </div>
+
+        <p id="result">Make your choice!</p>
+
+        <div class="choices">
+            <button class="choice" data-choice="Rock">Rock</button>
+            <button class="choice" data-choice="Paper">Paper</button>
+            <button class="choice" data-choice="Scissors">Scissors</button>
+        </div>
 
 
-    <p id="result">Make your choice!</p>
+        <button id="reset">Reset</button>
 
-
-    <button class="choice" data-choice="Rock">Rock</button>
-    <button class="choice" data-choice="Paper">Paper</button>
-    <button class="choice" data-choice="Scissors">Scissors</button>
-
-    <p>Player: <span id="player-score">0</span></p>
-    <p>Computer: <span id="computer-score">0</span></p>
-
-
-    <button id="reset">Reset</button>
-
-    <p><span>Developed and designed by: Cristhiam Diaz</span></p>
+        <footer class="credit"> Developed and designed by: Cristhiam Diaz</footer>
+    </main>
 
     <script src="script.js"></script>
 </body>
