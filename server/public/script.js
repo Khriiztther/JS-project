@@ -34,11 +34,13 @@ function renderState(state) {
     });
 
     if (state.gameOver) {
+        resultEl.classList.remove("reveal-pulse");
         resultEl.textContent = state.playerScore >= state.targetScore
             ? `You won the match ${state.playerScore} to ${state.computerScore}`
             : `Computer won the match ${state.computerScore} to ${state.playerScore}`;
         setButtonsDisabled(true);
     } else {
+        resultEl.classList.remove("reveal-pulse");
         setButtonsDisabled(false);
     }
 }
@@ -57,7 +59,6 @@ async function loadState() {
 
 function finishRound(playerChoice, computerChoice, winner) {
     resultEl.classList.remove("reveal-pulse");
-
 
     const choicesText = `You: ${playerChoice} vs Computer: 
     ${computerChoice}`;
