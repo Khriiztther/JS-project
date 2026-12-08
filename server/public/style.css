@@ -34,6 +34,11 @@ body {
     width: 100%;
 }
 
+.modes {
+    display: flex;
+    justify-content: center;
+}
+
 #player-score,
 #computer-score {
     font-size: 1.5rem;
