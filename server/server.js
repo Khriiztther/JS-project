@@ -3,9 +3,20 @@ const path = require('path');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const session = require('express-session');
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(session({
+    secret: 'change-this-to-a-long-random-string',
+    resave: false,
+    saveUninitialized: true,
+    cookie: { httpOnly: true, maxAge: 24 * 60 * 60 * 1000 },
+}));
+
+const DEFAULT_GAME = () => ({
+    playerScore: 0, computerScore: 0, targetScore: 0, gameOver: false,
+});
 
 let game = {
     playerScore: 0,
@@ -13,6 +24,7 @@ let game = {
     targetScore: 5,
     gameOver: false
 };
+
 const options = ["Rock", "Paper", "Scissors"];
 
 function getComputerChoice() {
@@ -35,6 +47,8 @@ function getWinner(playerChoice, computerChoice) {
 app.get('/api/state', (req, res) => res.json(game));
 
 app.post('/api/play', (req, res) => {
+    req.session.game ??= DEFAULT_GAME();
+    const game = req.session.game;
     if (game.gameOver) {
         return res.status(409).json({ error: 'Game Over. Reset to play again.' });
     }
