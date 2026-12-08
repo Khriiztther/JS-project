@@ -20,12 +20,6 @@ const DEFAULT_GAME = () => ({
     gameOver: false,
 });
 
-let game = {
-    playerScore: 0,
-    computerScore: 0,
-    targetScore: 5,
-    gameOver: false
-};
 
 const options = ["Rock", "Paper", "Scissors"];
 
